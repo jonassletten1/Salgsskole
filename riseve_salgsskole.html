@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riseve Salgsskole</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --border: rgba(255,255,255,0.07);
+    --text: #f0f0f5;
+    --muted: #8888a0;
+    --purple: #7c5cfc;
+    --cyan: #00d4c8;
+    --orange: #ff7040;
+    --green: #00e090;
+    --pink: #ff4d8f;
+    --yellow: #ffd600;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--purple), var(--cyan));
+    transition: width 0.4s ease;
+    z-index: 100;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 56px;
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 99;
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+  }
+
+  .nav-logo span { color: var(--purple); }
+
+  .nav-steps {
+    display: flex;
+    gap: 6px;
+  }
+
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-dot.active { background: var(--purple); border-color: var(--purple); }
+  .nav-dot.done { background: var(--cyan); border-color: var(--cyan); }
+
+  /* SCREEN SYSTEM */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    padding: 80px 24px 100px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .screen.active { display: block; animation: fadeIn 0.4s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+  }
+
+  .tag-purple { background: rgba(124,92,252,0.15); color: var(--purple); }
+  .tag-cyan { background: rgba(0,212,200,0.12); color: var(--cyan); }
+  .tag-orange { background: rgba(255,112,64,0.12); color: var(--orange); }
+  .tag-green { background: rgba(0,224,144,0.12); color: var(--green); }
+  .tag-pink { background: rgba(255,77,143,0.12); color: var(--pink); }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+
+  p { font-size: 15px; line-height: 1.7; color: #c0c0d0; margin-bottom: 12px; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+
+  .card-accent {
+    border-left: 3px solid var(--purple);
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 480px) { .card-grid { grid-template-columns: 1fr; } }
+
+  /* GOOD/BAD */
+  .good { border-left: 3px solid var(--green); }
+  .bad { border-left: 3px solid var(--orange); }
+
+  .good .card-label { color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .bad .card-label { color: var(--orange); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+
+  ul { padding-left: 0; list-style: none; }
+  ul li { font-size: 14px; color: #b0b0c8; line-height: 1.6; padding: 4px 0; padding-left: 18px; position: relative; }
+  ul li::before { content: "—"; position: absolute; left: 0; color: var(--muted); }
+
+  /* HIGHLIGHT BOX */
+  .highlight {
+    background: rgba(124,92,252,0.08);
+    border: 1px solid rgba(124,92,252,0.25);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+
+  .highlight p { color: var(--text); margin: 0; }
+
+  /* STAT ROW */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 480px) { .stat-row { grid-template-columns: 1fr; } }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--cyan);
+    display: block;
+  }
+
+  .stat-label { font-size: 12px; color: var(--muted); }
+
+  /* OBJECTION */
+  .objection {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .objection-q {
+    padding: 16px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--orange);
+    background: rgba(255,112,64,0.05);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+  }
+
+  .objection-q::after { content: "+"; font-size: 20px; color: var(--muted); }
+  .objection.open .objection-q::after { content: "−"; }
+
+  .objection-a {
+    display: none;
+    padding: 16px 20px;
+    font-size: 14px;
+    color: #c0c0d0;
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+  }
+
+  .objection.open .objection-a { display: block; }
+
+  .objection-a strong { color: var(--green); font-style: italic; }
+
+  /* QUIZ */
+  .quiz-q {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+
+  .quiz-opt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .quiz-opt:hover { border-color: var(--purple); background: rgba(124,92,252,0.08); }
+  .quiz-opt.correct { border-color: var(--green); background: rgba(0,224,144,0.08); color: var(--green); }
+  .quiz-opt.wrong { border-color: var(--orange); background: rgba(255,112,64,0.08); color: var(--orange); }
+  .quiz-opt:disabled { cursor: default; }
+
+  .quiz-feedback {
+    display: none;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.good-fb { background: rgba(0,224,144,0.08); border: 1px solid rgba(0,224,144,0.2); color: var(--green); }
+  .quiz-feedback.bad-fb { background: rgba(255,112,64,0.08); border: 1px solid rgba(255,112,64,0.2); color: var(--orange); }
+
+  /* SCRIPT BOX */
+  .script {
+    background: #0f0f1a;
+    border: 1px solid rgba(124,92,252,0.2);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #d0d0e8;
+    font-style: italic;
+  }
+
+  .script-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 8px;
+    font-style: normal;
+  }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 13px 28px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary {
+    background: var(--purple);
+    color: white;
+  }
+  .btn-primary:hover { background: #9070ff; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  /* SECTION NUMBER */
+  .section-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 72px;
+    font-weight: 800;
+    color: rgba(124,92,252,0.08);
+    line-height: 1;
+    margin-bottom: -16px;
+  }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    color: #c0c0d0;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before { content: none; }
+  .check-icon { color: var(--green); font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* FINAL SCREEN */
+  .final-badge {
+    width: 80px; height: 80px;
+    background: rgba(0,224,144,0.1);
+    border: 2px solid var(--green);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin-bottom: 24px;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<nav>
+  <div class="nav-logo">Riseve <span>Salgsskole</span></div>
+  <div class="nav-steps" id="navSteps"></div>
+</nav>
+
+<!-- SCREEN 0: INTRO -->
+<div class="screen active" id="screen-0">
+  <div class="section-num">00</div>
+  <div class="tag tag-purple">Velkommen</div>
+  <h1>Lær det du trenger for å selge trygt.</h1>
+  <p class="subtitle">Dette kurset tar ~15 minutter. Etter dette vet du nok til å svare på de fleste spørsmål du møter ute i felt.</p>
+
+  <div class="stat-row">
+    <div class="stat">
+      <span class="stat-num">5</span>
+      <div class="stat-label">Moduler</div>
+    </div>
+    <div class="stat">
+      <span class="stat-num">15</span>
+      <div class="stat-label">Minutter</div>
+    </div>
+    <div class="stat">
+      <span class="stat-num">1</span>
+      <div class="stat-label">Quiz</div>
+    </div>
+  </div>
+
+  <div class="card card-accent">
+    <h3>Hva du lærer</h3>
+    <ul>
+      <li>Hva en nettside faktisk gjør for en bedrift</li>
+      <li>Hva som skiller en god nettside fra en dårlig</li>
+      <li>Hva SEO er — og hvorfor det betyr penger</li>
+      <li>Hvordan du identifiserer en lead med ett blikk</li>
+      <li>Svar på de vanskeligste spørsmålene du får</li>
+    </ul>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="goTo(1)">Start kurset →</button>
+  </div>
+</div>
+
+<!-- SCREEN 1: HVORFOR NETTSIDE -->
+<div class="screen" id="screen-1">
+  <div class="section-num">01</div>
+  <div class="tag tag-purple">Modul 1</div>
+  <h2>Hvorfor en nettside betyr penger</h2>
+  <p class="subtitle">Du selger ikke en nettside. Du selger flere kunder til bedriften.</p>
+
+  <div class="highlight">
+    <p>📱 <strong>Over 80% av folk søker på nett</strong> før de velger en lokal bedrift — frisør, restaurant, rørlegger. Hvis bedriften ikke finnes der, velger kunden konkurrenten.</p>
+  </div>
+
+  <div class="card">
+    <h3>Tenk det slik</h3>
+    <p>En restaurant uten nettside er som en restaurant uten skilt. De kan ha verdens beste mat — men ingen vet at de eksisterer.</p>
+    <p>En nettside er ikke en kostnad. Det er en selger som jobber 24/7 uten lønn.</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="tag tag-orange" style="margin-bottom:8px">Uten nettside</div>
+      <ul>
+        <li>Usynlig på Google</li>
+        <li>Mister kunder til konkurrenter</li>
+        <li>Ser uprofesjonell ut</li>
+        <li>Går glipp av anmeldelser</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="tag tag-green" style="margin-bottom:8px">Med god nettside</div>
+      <ul>
+        <li>Finnes når folk søker</li>
+        <li>Ser troverdig og profesjonell ut</li>
+        <li>Gir kontaktinfo kjapt</li>
+        <li>Bygger tillit automatisk</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <p>💬 <strong>Nøkkelsetning å huske:</strong> "Hver dag du ikke er synlig på Google, er det en kunde som valgte noen andre."</p>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(0)">← Tilbake</button>
+    <button class="btn btn-primary" onclick="goTo(2)">Neste modul →</button>
+  </div>
+</div>
+
+<!-- SCREEN 2: GOD VS DÅRLIG -->
+<div class="screen" id="screen-2">
+  <div class="section-num">02</div>
+  <div class="tag tag-cyan">Modul 2</div>
+  <h2>God nettside vs. dårlig nettside</h2>
+  <p class="subtitle">Du skal kunne vurdere en nettside på 30 sekunder. Her er hva du ser etter.</p>
+
+  <div class="card bad" style="margin-bottom:12px">
+    <div class="card-label">⚠ Dårlig nettside — se etter dette</div>
+    <ul>
+      <li>Ser gammel ut — rotete, utdatert design</li>
+      <li>Fungerer ikke på mobil (tekst for liten, siden skeiv)</li>
+      <li>Lastes sakte — over 3 sekunder = folk forlater siden</li>
+      <li>Ingen tydelig handling — hva skal du gjøre her?</li>
+      <li>Mangler grunninfo — tlf, adresse, åpningstider</li>
+      <li>Dårlige eller ingen bilder — stockbilder, pikselerte bilder</li>
+      <li>Ikke synlig på Google — søk på bedriften, dukker den opp?</li>
+    </ul>
+  </div>
+
+  <div class="card good">
+    <div class="card-label">✓ God nettside — slik skal det se ut</div>
+    <ul>
+      <li>Ryddig, moderne design som matcher bedriften</li>
+      <li>Fungerer perfekt på telefon</li>
+      <li>Laster kjapt</li>
+      <li>Tydelig hva du skal gjøre: "Ring nå", "Book time", "Se meny"</li>
+      <li>Enkel å finne kontaktinfo</li>
+      <li>Ekte bilder av bedriften</li>
+      <li>Dukker opp når du søker på Google</li>
+    </ul>
+  </div>
+
+  <div class="divider"></div>
+
+  <h3 style="margin-bottom:12px">Tre typer leads du møter</h3>
+
+  <div class="card" style="border-left: 3px solid var(--purple); margin-bottom:10px">
+    <h3>1. Ingen nettside</h3>
+    <p style="margin:0; font-size:14px">Enklest å selge til. De er allerede usynlige. Spør: "Hva skjer når en potensiell kunde søker etter dere på Google?"</p>
+  </div>
+
+  <div class="card" style="border-left: 3px solid var(--orange); margin-bottom:10px">
+    <h3>2. Dårlig nettside</h3>
+    <p style="margin:0; font-size:14px">Vis dem siden på telefonen din. La dem se det selv. Spør: "Er dette det inntrykket dere vil gi nye kunder?"</p>
+  </div>
+
+  <div class="card" style="border-left: 3px solid var(--cyan)">
+    <h3>3. Ok nettside, dårlig SEO</h3>
+    <p style="margin:0; font-size:14px">Søk på "frisør Drammen" foran dem. Finnes de ikke? Det er problemet. Mer om SEO i neste modul.</p>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(1)">← Tilbake</button>
+    <button class="btn btn-primary" onclick="goTo(3)">Neste modul →</button>
+  </div>
+</div>
+
+<!-- SCREEN 3: SEO -->
+<div class="screen" id="screen-3">
+  <div class="section-num">03</div>
+  <div class="tag tag-orange">Modul 3</div>
+  <h2>Hva er SEO — og hvorfor betyr det penger?</h2>
+  <p class="subtitle">SEO høres teknisk ut. Det er det ikke. Her er alt du trenger å vite.</p>
+
+  <div class="highlight">
+    <p><strong>SEO = Search Engine Optimization.</strong> På norsk: å sørge for at bedriften dukker opp når folk søker på Google.</p>
+  </div>
+
+  <div class="card">
+    <h3>Den enkle forklaringen</h3>
+    <p>Når noen søker på "frisør Drammen" på Google — vises noen bedrifter øverst, andre ikke i det hele tatt. De som vises øverst, får kundene. De som ikke vises, mister dem.</p>
+    <p style="margin-bottom:0">SEO handler om å havne øverst. Vi bygger inn det grunnleggende fra dag én.</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="tag tag-orange" style="margin-bottom:8px">Uten SEO</div>
+      <ul>
+        <li>Siden eksisterer, men ingen finner den</li>
+        <li>Konkurrenter tar alle søkene</li>
+        <li>Nettsiden er verdiløs i praksis</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="tag tag-green" style="margin-bottom:8px">Med SEO</div>
+      <ul>
+        <li>Kunder finner deg når de søker</li>
+        <li>Gratis trafikk hver eneste dag</li>
+        <li>Bygger troverdighet over tid</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin-bottom:12px">Hva vi gjør i praksis</h3>
+  <ul class="checklist">
+    <li><span class="check-icon">✓</span> Riktige søkeord innbakt i teksten på siden</li>
+    <li><span class="check-icon">✓</span> Rask lastetid (Google straffer trege sider)</li>
+    <li><span class="check-icon">✓</span> Mobiloptimalisert (viktig for Google-rangering)</li>
+    <li><span class="check-icon">✓</span> Google-vennlig struktur fra dag 1</li>
+    <li><span class="check-icon">✓</span> Riktig lokasjonsinformasjon så de vises for "nær meg"-søk</li>
+  </ul>
+
+  <div class="divider"></div>
+
+  <div class="highlight">
+    <p>💡 <strong>Triks ute i felt:</strong> Søk på bedriftens bransje + by foran dem på telefonen din. Ser de at konkurrenten er nummer én og de ikke er der — har du allerede solgt problemet.</p>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(2)">← Tilbake</button>
+    <button class="btn btn-primary" onclick="goTo(4)">Neste modul →</button>
+  </div>
+</div>
+
+<!-- SCREEN 4: INNVENDINGER -->
+<div class="screen" id="screen-4">
+  <div class="section-num">04</div>
+  <div class="tag tag-green">Modul 4</div>
+  <h2>Vanskelige spørsmål — og hva du svarer</h2>
+  <p class="subtitle">De fleste avslag er spørsmål i forkledning. Klikk på hvert for å se svaret.</p>
+
+  <div class="objection" onclick="toggleObj(this)">
+    <div class="objection-q">"Vi har ikke råd til det nå"</div>
+    <div class="objection-a">
+      <strong>"Jeg forstår det — og det er akkurat derfor vi er her."</strong><br><br>
+      Tradisjonelle byråer tar 50 000 kr+ og bruker måneder. Vi gjør det for 9 990 kr og leverer på 1–2 uker. Det er billigere enn én måned med et vanlig byrå.<br><br>
+      Hvis nettsiden hjelper dere å få bare én eller to nye kunder i måneden, har den betalt seg selv.
+    </div>
+  </div>
+
+  <div class="objection" onclick="toggleObj(this)">
+    <div class="objection-q">"Vi har allerede en nettside"</div>
+    <div class="objection-a">
+      <strong>"Det er bra! La meg spørre — hva genererer den av kunder for dere i dag?"</strong><br><br>
+      Mange bedrifter har en nettside som verken er mobiloptimalisert eller synlig på Google. Da er den egentlig ikke en fordel.<br><br>
+      Vi kan ta en rask gratis gjennomgang og se om det er noe å forbedre — uforpliktende.
+    </div>
+  </div>
+
+  <div class="objection" onclick="toggleObj(this)">
+    <div class="objection-q">"Jeg har ikke tid nå"</div>
+    <div class="objection-a">
+      <strong>"Helt forståelig — det er akkurat derfor jeg bare ber om 15 minutter."</strong><br><br>
+      Ikke for å selge noe, bare for å lære om bedriften deres. Når passer det best for deg — tidlig i uken eller mot slutten?
+    </div>
+  </div>
+
+  <div class="objection" onclick="toggleObj(this)">
+    <div class="objection-q">"Jeg må tenke på det"</div>
+    <div class="objection-a">
+      <strong>"Selvfølgelig. La oss gjøre det enkelt."</strong><br><br>
+      Vi lager en gratis prototype av nettsiden din basert på det vi snakket om. Så ringer vi deg om 2 dager og viser deg — da har du noe konkret å ta stilling til. Ingen forpliktelse.
+    </div>
+  </div>
+
+  <div class="objection" onclick="toggleObj(this)">
+    <div class="objection-q">"Dere er jo veldig unge"</div>
+    <div class="objection-a">
+      <strong>"Det er vi — og det er faktisk en fordel for deg."</strong><br><br>
+      Vi jobber med de nyeste verktøyene, leverer raskere enn etablerte byråer, og du har direkte kontakt med oss — ikke et støttesystem eller en junior-ansatt. Vi har alt å bevise, og det merkes på jobben vi leverer.
+    </div>
+  </div>
+
+  <div class="objection" onclick="toggleObj(this)">
+    <div class="objection-q">"Hva koster det?"</div>
+    <div class="objection-a">
+      <strong>"Det tar vi i møtet — men kort sagt: én pris, ingen overraskelser."</strong><br><br>
+      9 990 kr engangs for hele nettsiden. Sammenlign det med 50 000 kr+ hos tradisjonelle byråer som bruker måneder. Vi leverer det samme — på under 2 uker.<br><br>
+      <em>Merk: Ikke diskuter pris videre uten å snakke med Jonas først.</em>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(3)">← Tilbake</button>
+    <button class="btn btn-primary" onclick="goTo(5)">Ta quizen →</button>
+  </div>
+</div>
+
+<!-- SCREEN 5: QUIZ -->
+<div class="screen" id="screen-5">
+  <div class="section-num">05</div>
+  <div class="tag tag-pink">Quiz</div>
+  <h2>Test deg selv</h2>
+  <p class="subtitle">4 spørsmål. Finn ut om du er klar til å gå ut.</p>
+
+  <div id="quiz-container"></div>
+
+  <div class="btn-row" id="quiz-nav" style="display:none">
+    <button class="btn btn-secondary" onclick="goTo(4)">← Tilbake</button>
+    <button class="btn btn-primary" id="quiz-next" onclick="nextQuestion()">Neste spørsmål →</button>
+  </div>
+</div>
+
+<!-- SCREEN 6: FERDIG -->
+<div class="screen" id="screen-6">
+  <div class="final-badge">🎯</div>
+  <div class="tag tag-green">Ferdig</div>
+  <h1>Du er klar.</h1>
+  <p class="subtitle">Du kan nå svare på de viktigste spørsmålene du møter ute i felt. Husk: du trenger ikke vite alt — du trenger å vite nok til å booke møtet.</p>
+
+  <div class="card card-accent">
+    <h3>🔑 De tre tingene å huske</h3>
+    <ul class="checklist">
+      <li><span class="check-icon">1</span> Du selger ikke en nettside — du selger flere kunder til bedriften</li>
+      <li><span class="check-icon">2</span> Målet med dør-til-dør er <strong>kun å booke et 15-minutters møte</strong> — ikke å selge</li>
+      <li><span class="check-icon">3</span> Usikker på noe? Si "det tar vi i møtet" og ring Jonas</li>
+    </ul>
+  </div>
+
+  <div class="divider"></div>
+
+  <h3 style="margin-bottom:12px">Rask salgsprosess</h3>
+  <div class="card" style="border-left:3px solid var(--cyan)">
+    <p style="font-size:14px; margin:0; line-height:2">
+      <strong style="color:var(--purple)">Dør/telefon</strong> → Book 15-min møte<br>
+      <strong style="color:var(--cyan)">Møte</strong> → Still 6 spørsmål, samle info<br>
+      <strong style="color:var(--orange)">Jonas & Nicolai</strong> → Lager prototype<br>
+      <strong style="color:var(--green)">Closing call</strong> → Vis prototype, close på 9 990 kr
+    </p>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(0)">Start på nytt</button>
+  </div>
+</div>
+
+<script>
+  const TOTAL = 7;
+  let current = 0;
+
+  const questions = [
+    {
+      q: "En bedriftseier sier 'vi har ikke råd'. Hva er det beste svaret?",
+      opts: [
+        "Beklager å høre det, kanskje vi kan prøve igjen senere",
+        "Vi er halvparten av prisen til vanlige byråer — 9 990 kr engangs. Én ny kunde betaler det tilbake",
+        "Ok, send meg en mail når dere er klar",
+        "Prisen er faktisk ikke så høy hvis du tenker deg om"
+      ],
+      correct: 1,
+      feedback: "Riktig. Du anerkjenner innvendingen, men snur den til et argument. Du minner dem på at dette er en investering som betaler seg — ikke en kostnad."
+    },
+    {
+      q: "Hva er det viktigste målet når du banker på en dør?",
+      opts: [
+        "Selge nettsiden på stedet",
+        "Forklare alt Riseve kan tilby",
+        "Booke et 15-minutters møte",
+        "Få dem til å se nettsiden vår"
+      ],
+      correct: 2,
+      feedback: "Riktig. Du selger ikke nettsiden dør-til-dør — du selger ett 15-minutters møte. Det er alt. Hold fokuset der."
+    },
+    {
+      q: "Hva er SEO, forklart enkelt til en bedriftseier?",
+      opts: [
+        "En type betalt annonsering på Google",
+        "Kode som gjør nettsiden raskere",
+        "At bedriften dukker opp når folk søker på Google",
+        "Månedlig vedlikehold av nettsiden"
+      ],
+      correct: 2,
+      feedback: "Riktig. SEO = bli funnet på Google. Kundene søker, de finner deg — ikke konkurrenten. Enkelt som det."
+    },
+    {
+      q: "En bedrift har nettside, men du ser at den ikke fungerer på mobil. Hva gjør du?",
+      opts: [
+        "Si at det ser bra ut og ikke nevne det",
+        "Vis dem siden på din telefon og spør: 'Er dette inntrykket dere vil gi nye kunder?'",
+        "Send dem en teknisk rapport om mobiloptimalisering",
+        "Si at vi kan fikse det for en ekstra kostnad"
+      ],
+      correct: 1,
+      feedback: "Riktig. Vis — ikke fortell. Når de ser det selv på telefonen din, er problemet konkret og reelt. Det er mye mer overbevisende enn å forklare det."
+    }
+  ];
+
+  let qIndex = 0;
+  let answered = false;
+
+  function renderQuestion() {
+    const q = questions[qIndex];
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = `
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Spørsmål ${qIndex+1} av ${questions.length}</div>
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-options">
+        ${q.opts.map((o,i) => `<button class="quiz-opt" onclick="answer(${i})" id="opt-${i}">${o}</button>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="qfeedback"></div>
+    `;
+    answered = false;
+    document.getElementById('quiz-nav').style.display = 'none';
+    const btn = document.getElementById('quiz-next');
+    if (btn) btn.textContent = qIndex < questions.length - 1 ? 'Neste spørsmål →' : 'Se resultatet →';
+  }
+
+  function answer(i) {
+    if (answered) return;
+    answered = true;
+    const q = questions[qIndex];
+    const opts = document.querySelectorAll('.quiz-opt');
+    opts.forEach((o,idx) => {
+      o.disabled = true;
+      if (idx === q.correct) o.classList.add('correct');
+      else if (idx === i && i !== q.correct) o.classList.add('wrong');
+    });
+    const fb = document.getElementById('qfeedback');
+    fb.textContent = (i === q.correct ? '✓ Riktig! ' : '✗ Ikke helt. ') + q.feedback;
+    fb.className = 'quiz-feedback show ' + (i === q.correct ? 'good-fb' : 'bad-fb');
+    document.getElementById('quiz-nav').style.display = 'flex';
+  }
+
+  function nextQuestion() {
+    if (!answered) return;
+    qIndex++;
+    if (qIndex >= questions.length) {
+      goTo(6);
+    } else {
+      renderQuestion();
+    }
+  }
+
+  function toggleObj(el) { el.classList.toggle('open'); }
+
+  function goTo(n) {
+    document.getElementById('screen-' + current).classList.remove('active');
+    current = n;
+    document.getElementById('screen-' + current).classList.add('active');
+    window.scrollTo(0,0);
+    updateNav();
+    if (n === 5) { qIndex = 0; renderQuestion(); }
+  }
+
+  function updateNav() {
+    const steps = document.getElementById('navSteps');
+    steps.innerHTML = '';
+    for (let i = 0; i < TOTAL; i++) {
+      const d = document.createElement('div');
+      d.className = 'nav-dot' + (i === current ? ' active' : i < current ? ' done' : '');
+      d.onclick = () => goTo(i);
+      steps.appendChild(d);
+    }
+    const pct = (current / (TOTAL-1)) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+  }
+
+  updateNav();
+</script>
+</body>
+</html>
